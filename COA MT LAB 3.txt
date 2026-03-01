@@ -1,0 +1,82 @@
+.MODEL SMALL
+.STACK 100H
+.DATA
+
+num1 DB ?          
+num2 DB ?          
+num3 DB ?          
+result DB ?
+
+msg1 DB "ENTER A NUMBER: $"
+msg2 DB "ENTER ANOTHER NUMBER: $"
+msg3 DB "ENTER THIRD NUMBER: $"
+msg4 DB "RESULT IS: $"
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    
+    MOV AH, 9
+    LEA DX, msg1
+    INT 21H
+    
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV num1, AL
+    
+    MOV AH, 2
+    MOV DL, 13
+    INT 21H
+    MOV DL, 10
+    INT 21H
+
+    MOV AH, 9
+    LEA DX, msg2
+    INT 21H
+    
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV num2, AL
+    
+    MOV AH, 2
+    MOV DL, 13
+    INT 21H
+    MOV DL, 10
+    INT 21H
+   
+    MOV AH, 9
+    LEA DX, msg3
+    INT 21H
+    
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV num3, AL
+   
+    MOV AH, 2
+    MOV DL, 13
+    INT 21H
+    MOV DL, 10
+    INT 21H
+    
+    MOV AL, num2      
+    SUB AL, 3      
+    ADD AL, num1       
+    SUB AL, num3     
+    
+    ADD AL, 30H
+    MOV result, AL
+    
+    MOV AH, 9
+    LEA DX, msg4
+    INT 21H
+    
+     MOV AH, 2
+    MOV DL, result
+    INT 21H
+    
+MAIN ENDP
+END MAIN

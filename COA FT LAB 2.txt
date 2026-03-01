@@ -1,0 +1,157 @@
+1.
+
+
+.MODEL SMALL
+.STACK 100H
+.DATA    
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    MOV CX, 256         
+    MOV BL, 0           
+
+PRINT:
+    MOV DL, BL      
+    MOV AH, 2  
+    INT 21H            
+    
+    INC BL
+    LOOP PRINT
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+   
+
+
+2.
+.MODEL SMALL
+.STACK 100H
+.DATA    
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+               
+    MOV AX,0           
+    MOV BX,100         
+    MOV CX,20
+    
+SUM:
+ADD AX,BX
+SUB BX,5
+LOOP SUM        
+
+MAIN ENDP  
+END MAIN
+
+
+3.
+
+
+.MODEL SMALL
+.STACK 100h
+.CODE 
+.DATA
+
+MSG1 DB "Enter a Cheracter$"
+MSG2 DB "Thank you$"
+
+
+MAIN PROC
+         
+     MOV AX,@DATA
+     MOV DS,AX
+     
+     MOV AH,9
+     LEA DX,MSG1
+     INT 21H 
+     
+     
+     MOV AH,1
+     INT 21H
+     
+     
+        
+    MOV CX,50 
+    Again: 
+    
+    
+     MOV AH,2
+     MOV DL,AL
+     INT 21H 
+     
+     LOOP Again
+     
+      MOV AH,2
+      MOV DL,10
+      INT 21H
+      MOV DL,13
+      INT 21H
+    
+     MOV AH,9
+     LEA DX,MSG2
+     INT 21H   
+    
+MAIN ENDP
+END MAIN
+
+
+
+4.
+
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+NEWLINE DB 0DH,0AH,'$'
+SPACE   DB ' $'
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    MOV BL, 80H
+    MOV CX, 128
+    MOV SI, 0
+
+EXIT:
+    MOV DL, BL
+    MOV AH, 2
+    INT 21H
+
+    MOV AH, 9
+    LEA DX, SPACE
+    INT 21H
+
+    INC SI
+    CMP SI, 10
+    JNE NEW_ONE
+
+    MOV AH, 9
+    LEA DX, NEWLINE
+    INT 21H
+    MOV SI, 0
+
+NEW_ONE:
+    INC BL
+    LOOP EXIT
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+
+
+
+
+
+
+                               

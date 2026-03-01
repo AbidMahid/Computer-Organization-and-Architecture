@@ -1,0 +1,111 @@
+1.
+.MODEL SMALL
+.STACK 100h
+.DATA
+    msg1 DB 'Enter number: $'
+    msg2 DB 0Dh,0Ah,' Output: $'
+ 
+.CODE
+MAIN PROC
+     MOV AX,@DATA
+ MOV DS,AX
+ 
+    
+  LEA DX,msg1
+ MOV AH,9
+    INT 21h
+ 
+MOV BX,0         
+  MOV CL,1         
+ MOV AH,1         
+ 
+READ_LOOP:
+  INT 21h          
+CMP AL,13        
+ JE OUTPUT
+    AND AL,0Fh       
+SHL BX,CL        
+OR BL,AL        
+   JMP READ_LOOP
+ 
+ 
+OUTPUT:
+    MOV AH,2
+  MOV DL,0Dh
+ INT 21h
+ MOV DL,0Ah
+ INT 21h 
+LEA DX,msg2
+  MOV AH,9
+ INT 21h
+MOV CX,4
+PRINT_LOOP:
+  MOV DL,BH        
+ SHR DL,4         
+ROL BX,4         
+ CMP DL,10
+  JGE LETTER
+ADD DL,30h       
+ JMP PRINT_CHAR
+ 
+LETTER:
+ADD DL,37h       
+ 
+PRINT_CHAR:
+MOV AH,2
+ INT 21h
+LOOP PRINT_LOOP
+ MOV AH,4Ch
+ INT 21h
+MAIN ENDP
+END MAIN
+
+
+
+=============================================================
+2.
+.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG1 DB 'Enter binary number: $'
+    MSG2 DB 0DH,0AH,'Reversed: $'
+
+.CODE
+MAIN PROC
+    MOV AX,@DATA
+    MOV DS,AX
+
+    MOV AH,9
+    LEA DX,MSG1
+    INT 21H
+
+    MOV CX,0
+
+READLOOP:
+    MOV AH,1
+    INT 21H
+    CMP AL,0DH
+    JE ENDREAD
+    PUSH AX
+    INC CX
+    JMP READLOOP
+
+ENDREAD:
+    MOV AH,9
+    LEA DX,MSG2
+    INT 21H
+
+PRINTLOOP:
+    CMP CX,0
+    JE EXITPROGRAM
+    POP DX
+    MOV AH,2
+    INT 21H
+    DEC CX
+    JMP PRINTLOOP
+
+EXITPROGRAM:
+    MOV AH,4CH
+    INT 21H
+MAIN ENDP
+END MAIN

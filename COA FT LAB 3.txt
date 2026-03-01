@@ -1,0 +1,112 @@
+.model small
+.stack 100h
+.data
+    msg1 db 'Enter a binary number: $'
+    msg2 db 0Dh,0Ah,'You entered: $'
+    msg3 db 0Dh,0Ah,'Count of 1s: $'
+    msg4 db 0Dh,0Ah,'Count of 0s: $'
+    err_msg db 0Dh,0Ah,'Error $'
+    ones db 0
+    zeros db 0
+
+.code
+main proc
+    mov ax, @data
+    mov ds, ax
+
+    mov ah, 9
+    lea dx, msg1
+    int 21h
+
+    mov ah, 9
+    lea dx, msg2
+    int 21h
+
+read_loop:
+    mov ah, 7
+    int 21h
+    cmp al, 0Dh
+    je show_counts
+
+    cmp al, '0'
+    je valid_input
+    cmp al, '1'
+    je valid_input
+    
+    call show_error
+    jmp read_loop
+
+valid_input:
+    mov dl, al
+    mov ah, 2
+    int 21h
+
+    cmp al, '1'
+    je inc_one
+    cmp al, '0'
+    je inc_zero
+    jmp read_loop
+
+inc_one:
+    inc ones
+    jmp read_loop
+
+inc_zero:
+    inc zeros
+    jmp read_loop
+
+show_error:
+    mov dl, 0Dh
+    mov ah, 2
+    int 21h
+    mov dl, 0Ah
+    mov ah, 2
+    int 21h
+    
+    mov ah, 9
+    lea dx, err_msg
+    int 21h
+    
+    mov dl, 0Dh
+    mov ah, 2
+    int 21h
+    mov dl, 0Ah
+    mov ah, 2
+    int 21h
+    
+    mov ah, 9
+    lea dx, msg1
+    int 21h
+    
+    mov ah, 9
+    lea dx, msg2
+    int 21h
+    
+    ret
+
+show_counts:
+    mov ah, 9
+    lea dx, msg3
+    int 21h
+    mov al, ones
+    call print_num
+
+    mov ah, 9
+    lea dx, msg4
+    int 21h
+    mov al, zeros
+    call print_num
+
+    mov ah, 4Ch
+    int 21h
+main endp
+
+print_num proc
+    add al, '0'
+    mov dl, al
+    mov ah, 2
+    int 21h
+    ret
+print_num endp
+
+end main

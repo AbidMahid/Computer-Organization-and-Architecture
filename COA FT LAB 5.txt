@@ -1,0 +1,157 @@
+1.
+.model small
+.stack 100h
+.data
+msg1 db "Input (16 bits): $"
+odd_msg db 13,10,"ODD PARITY$"
+even_msg db 13,10,"EVEN PARITY$"
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+    mov ah,9
+    lea dx,msg1
+    int 21h
+
+    mov bx,0
+    mov cx,16
+input_loop:
+    mov ah,1
+    int 21h
+    cmp al,13
+    je check_parity
+    sub al,'0'
+    shl bx,1
+    or bl,al
+    loop input_loop
+
+check_parity:
+    mov ax,bx
+    test ax,ax
+    jp even_label
+
+odd_label:
+    mov ah,9
+    lea dx,odd_msg
+    int 21h
+    jmp exit
+
+even_label:
+    mov ah,9
+    lea dx,even_msg
+    int 21h
+
+exit:
+    mov ah,4Ch
+    int 21h
+main endp
+end main
+
+=====================================================
+
+2.
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+    PROMPT1   DB 'Enter the first single-digit number (0-9): $'
+    PROMPT2   DB 0DH, 0AH, 'Enter the second single-digit number (0-9): $'
+    ERROR_MSG DB 0DH, 0AH, 'Error: Invalid input. Please enter a number from 0-9.$'
+    NEWLINE   DB 0DH, 0AH, '$'
+    NUM1      DB ?
+    NUM2      DB ?
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    MOV AH, 09H
+    LEA DX, PROMPT1
+    INT 21H
+    
+    MOV AH, 01H
+    INT 21H
+    
+    CMP AL, '0'
+    JB  INPUT_ERROR
+    CMP AL, '9'
+    JA  INPUT_ERROR
+    
+    SUB AL, '0'
+    MOV NUM1, AL
+
+    MOV AH, 09H
+    LEA DX, PROMPT2
+    INT 21H
+    
+    MOV AH, 01H
+    INT 21H
+    
+    CMP AL, '0'
+    JB  INPUT_ERROR
+    CMP AL, '9'
+    JA  INPUT_ERROR
+    
+    SUB AL, '0'
+    MOV NUM2, AL
+
+    MOV AL, NUM1
+    MOV BL, NUM2
+    
+    CMP AL, 5
+    JNG DO_MULTIPLY
+    
+    CMP BL, 5
+    JNG DO_MULTIPLY
+    
+DO_ADDITION:
+    ADD AL, BL
+    JMP PRINT_RESULT
+
+DO_MULTIPLY:
+    MUL BL
+    JMP PRINT_RESULT
+
+PRINT_RESULT:
+    MOV AH, 0
+    MOV BL, 10
+    DIV BL
+    
+    MOV BX, AX
+
+    MOV AH, 09H
+    LEA DX, NEWLINE
+    INT 21H
+    
+    CMP BL, 0
+    JE  SKIP_TENS_DIGIT
+    
+    ADD BL, '0'
+    MOV DL, BL
+    MOV AH, 02H
+    INT 21H
+    
+SKIP_TENS_DIGIT:
+    ADD BH, '0'
+    MOV DL, BH
+    MOV AH, 02H
+    INT 21H
+    
+    JMP EXIT_PROGRAM
+
+INPUT_ERROR:
+    MOV AH, 09H
+    LEA DX, ERROR_MSG
+    INT 21H
+
+EXIT_PROGRAM:
+    MOV AH, 4CH
+    INT 21H
+
+MAIN ENDP
+END MAIN
+
+

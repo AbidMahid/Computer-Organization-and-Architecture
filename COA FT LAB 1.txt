@@ -1,0 +1,117 @@
+.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG1 DB 'ENTER A HEX DIGIT: $'
+    MSG2 DB 0DH,0AH,'IN DECIMAL IT IS $'
+    MSG3 DB 0DH,0AH,'ILLEGAL CHARACTER - ENTER 0 ... 9 OR A... F: $'
+    MSG4 DB 0DH,0AH,'DO YOU WANT TO DO IT AGAIN? $'
+    CRLF DB 0DH,0AH,'$'
+
+    HEXCHAR DB ?       
+    DECMSG  DB 3 DUP(?) 
+
+.CODE
+MAIN PROC
+    MOV AX,@DATA
+    MOV DS,AX
+
+START:
+    
+    LEA DX,MSG1
+    MOV AH,09H
+    INT 21H
+
+    
+    MOV AH,01H
+    INT 21H
+    MOV HEXCHAR,AL
+
+    
+    CMP AL,'0'
+    JL ILLEGAL
+    CMP AL,'9'
+    JLE DIGIT
+
+    
+    CMP AL,'A'
+    JL CHECKLOWER
+    CMP AL,'F'
+    JLE LETTER
+
+CHECKLOWER:
+   
+    CMP AL,'a'
+    JL ILLEGAL
+    CMP AL,'f'
+    JG ILLEGAL
+
+
+    SUB AL,87     
+    JMP SHOWDEC
+
+DIGIT:
+    SUB AL,30H    
+    JMP SHOWDEC
+
+LETTER:
+    SUB AL,55     
+    JMP SHOWDEC
+
+ILLEGAL:
+    
+    LEA DX,MSG3
+    MOV AH,09H
+    INT 21H
+
+    MOV AL,HEXCHAR
+    MOV DL,AL
+    MOV AH,02H
+    INT 21H
+    JMP ASKAGAIN
+
+SHOWDEC:
+    
+    LEA DX,MSG2
+    MOV AH,09H
+    INT 21H
+
+    MOV BL,AL
+    MOV BH,0
+    MOV AX,BX
+
+ 
+    XOR CX,CX
+DEC_LOOP:
+    XOR DX,DX
+    MOV BX,10
+    DIV BX
+    PUSH DX
+    INC CX
+    CMP AX,0
+    JNE DEC_LOOP
+
+PRINT_DEC:
+    POP DX
+    ADD DL,'0'
+    MOV AH,02H
+    INT 21H
+    LOOP PRINT_DEC
+
+ASKAGAIN:
+    
+    LEA DX,MSG4
+    MOV AH,09H
+    INT 21H
+
+    MOV AH,01H
+    INT 21H
+    CMP AL,'y'
+    JE START
+    CMP AL,'Y'
+    JE START
+
+    MOV AH,4CH
+    INT 21H
+
+MAIN ENDP
+END MAIN

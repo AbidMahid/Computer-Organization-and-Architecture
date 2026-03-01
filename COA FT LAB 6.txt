@@ -1,0 +1,71 @@
+.model small
+.stack 100h
+.data
+msg1 db "Input 5 numbers: $"
+msg2 db 13,10,"Result: $"
+
+.code
+main proc
+    mov ax,@data
+    mov ds,ax
+
+    ; show msg1
+    mov ah,9
+    lea dx,msg1
+    int 21h
+
+    mov cx,5        ; need 5 inputs
+
+take_input:
+    mov ah,1
+    int 21h         ; read char
+    sub al,'0'      ; convert to number
+    mov ah,0
+    push ax         ; save in stack
+    loop take_input
+
+output:
+    ; newline
+    mov dl,13
+    mov ah,2
+    int 21h
+    mov dl,10
+    int 21h
+
+    ; show msg2
+    mov ah,9
+    lea dx,msg2
+    int 21h
+
+    ; multiply numbers
+    mov ax,1
+    mov cx,5
+multiply_loop:
+    pop bx
+    mul bx          ; AX = AX * BX
+    loop multiply_loop
+
+    ; AX has result → print decimal
+    mov bx,10
+    mov cx,0        ; instead of xor cx,cx
+
+convert:
+    mov dx,0        ; instead of xor dx,dx
+    div bx
+    push dx
+    inc cx
+    cmp ax,0
+    jne convert
+
+print_loop:
+    pop dx
+    add dl,'0'
+    mov ah,2
+    int 21h
+    loop print_loop
+
+    ; exit
+    mov ah,4Ch
+    int 21h
+main endp
+end main
